@@ -19,8 +19,8 @@
 // chỉnh code đổi màu của các status như lora, wifi hay battery theo phần trăm để tiện theo dõi trên màn tft
 // khắc phục resetValue() lag bỏ qua mốc mỗi giờ
 // chỉnh lại mảng WindSpeed cho thấp xuống vì vùng này gió không tới 100km/h mà biểu đồ cũ làm graph tới 200 nên hiển thị hơi khó coi
-// tinh chỉnh hiển thị windGust. với số màu trắng chữ max/h màu đỏ cho dễ quan sát.
-// biểu đồ gió đổi chữ Speed thành Gust/h. đổi chữ rain thành mm/d
+// tinh chỉnh hiển thị windGust. với số màu trắng chữ max/h nền đỏ chữ trắng cho dễ quan sát.
+// biểu đồ gió đổi chữ Speed thành max/h. đổi chữ rain thành mm/d
 
 #define AA_FONT_SMALL "fonts/NotoSansBold15"
 #define AA_FONT_LARGE "fonts/NotoSansBold36"
