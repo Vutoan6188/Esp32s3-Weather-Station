@@ -22,6 +22,7 @@
 // tinh chỉnh hiển thị windGust. với số màu trắng chữ max/h nền đỏ chữ trắng cho dễ quan sát.
 // biểu đồ gió đổi chữ Speed thành max/h. đổi chữ rain thành mm/d
 // chạy hơn 25.3 ngày minHeap tụt còn 0.6k. đang thử phương án thêm biến reset cho WU và WD đồng thời dịch thời gian gửi dữ liệu tránh trùng lặp hay gần nhau rò RAM
+
 #define AA_FONT_SMALL "fonts/NotoSansBold15"
 #define AA_FONT_LARGE "fonts/NotoSansBold36"
 #define AA_FONT_10 "fonts/NotoSans-Bold10"
@@ -83,7 +84,8 @@ volatile bool firstWeatherRun = true;
 volatile bool firstAstronomyRun = true;
 volatile bool weatherReady = false;
 volatile bool astronomyReady = false;
-volatile bool SendPWSData = false;
+volatile bool SendWindyData = false;
+volatile bool SendWUData = false;
 volatile int windyLastHttpCode = -1;
 volatile bool windyResultPending = false;
 volatile int WULastHttpCode = -1;
@@ -379,14 +381,22 @@ void WeatherTask(void* pvParameters) {
     int d = getDay(local_time);
 
     // Windy upload — 6 minutes
-    if (m % 6 == 1 && s > 1 && !SendPWSData) {
+    if (m % 6 == 1 && s > 1 && !SendWindyData) {
       sendWindy();
-      sendWU();
-      SendPWSData = true;
+      SendWindyData = true;
     }
     //if (s == 0)
     if (m % 6 != 1)
-      SendPWSData = false;
+      SendWindyData = false;
+
+    // WU upload — 6 minutes
+    if (m % 6 == 1 && s > 31 && !SendWUData) {
+      sendWU();
+      SendWUData = true;
+    }
+    //if (s == 0)
+    if (m % 6 != 1)
+      SendWUData = false;
 
     // WeatherData
     if (firstWeatherRun || h != lastWeatherHour) {
@@ -781,7 +791,7 @@ void drawInterfaceSkeleton() {
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.drawString("km/h", CENTER_X, CENTER_Y + 50);
 
-//  tft.loadFont(AA_FONT_SMALL, LittleFS);
+  //  tft.loadFont(AA_FONT_SMALL, LittleFS);
   tft.setTextPadding(tft.textWidth(" max/h"));
   tft.setTextColor(TFT_WHITE, TFT_RED);
   tft.drawString("max/h", CENTER_X + 20, CENTER_Y + 29);
@@ -2073,8 +2083,8 @@ void sendWindy() {
     HumiOutDoor,
     Pressurecal,
 
-    (WindSpeed / 3.6f),  // km/h -> m/s
-    (WindGustPWS / 3.6f),   // km/h -> m/s
+    (WindSpeed / 3.6f),    // km/h -> m/s
+    (WindGustPWS / 3.6f),  // km/h -> m/s
 
     WindDirect,
 
